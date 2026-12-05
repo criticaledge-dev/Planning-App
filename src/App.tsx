@@ -5,6 +5,7 @@ import { DMSans_500Medium } from '@expo-google-fonts/dm-sans/500Medium';
 import { DMSans_700Bold } from '@expo-google-fonts/dm-sans/700Bold';
 import { SpaceMono_700Bold } from '@expo-google-fonts/space-mono/700Bold';
 import { useFonts } from 'expo-font';
+import { Cover } from './Cover';
 import { DatePanel, type DateView } from './DatePanel';
 import { StatusBar } from 'expo-status-bar';
 import { BookOpen, ChevronRight, CircleHelp, Plus } from 'lucide-react-native';
@@ -12,7 +13,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Image, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Choice, CourseEditor, Sheet, TaskEditor } from './editors';
-import { courseColors, dateKey, fullDate, newId, removeExamples, type Course, type Task, type TaskType } from './planner';
+import { courseColors, dateKey, newId, removeExamples, type Course, type Task, type TaskType } from './planner';
 import { colors, fonts } from './theme';
 import { Action, Empty, Eyebrow, SectionTitle, TaskRow, navItems, type Page } from './ui';
 import { usePlanner } from './usePlanner';
@@ -104,7 +105,7 @@ function PlannerApp() {
     const visible = todos.filter(task => filter === 'all' || (filter === 'done' ? task.done : !task.done));
     const ordered = [...visible].sort((first, second) => Number(first.done) - Number(second.done));
     return (
-      <View style={[styles.quickCard, !sidebar && styles.standalone]}>
+      <View style={[styles.quickCard, sidebar ? styles.quickNote : styles.standalone]}>
         <View style={styles.panelHeading}>
           <SectionTitle>{sidebar ? 'Hızlı liste' : 'Listem'}</SectionTitle>
           <Text style={styles.counter}>{openTodos} açık</Text>
@@ -131,21 +132,14 @@ function PlannerApp() {
         <View style={[styles.frame, wide && styles.wideFrame]}>
           <View style={styles.topBar}>
             <View>
-              <Text accessibilityRole="header" style={styles.brand}>derslik<Text style={styles.brandPeriod}>.</Text></Text>
+              <Text accessibilityRole="header" accessibilityLabel="PlanZen" style={[styles.brand, wide && styles.wideBrand]}><Text style={styles.brandPlan}>Plan</Text>Zen</Text>
               <Eyebrow>Okul ajandası</Eyebrow>
             </View>
             <View style={styles.topRight}>
-              <Action icon label={page === 'courses' ? 'Yeni ders' : 'Yeni kayıt'} onPress={() => page === 'courses' ? setEditor({ kind: 'course' }) : setEditor({ kind: 'task', type: page === 'list' ? 'todo' : 'assignment' })} />
+              <Action icon imprint label={page === 'courses' ? 'Yeni ders' : 'Yeni kayıt'} onPress={() => page === 'courses' ? setEditor({ kind: 'course' }) : setEditor({ kind: 'task', type: page === 'list' ? 'todo' : 'assignment' })} />
             </View>
           </View>
-          {isDatePage && <View style={[styles.hero, wide && styles.wideHero]}>
-            <Image accessible={false} source={require('../assets/field-journal.jpg')} resizeMode="contain" style={[styles.heroArt, wide && styles.wideArt]} />
-            <View style={[styles.heroCopy, wide && styles.wideHeroCopy]}>
-              <Text accessibilityRole="header" style={[styles.heroTitle, wide && styles.heroWideTitle]}>Okul planım</Text>
-              <View style={styles.underline} />
-              <Text style={styles.heroDate}>{fullDate(today)}</Text>
-            </View>
-          </View>}
+          {isDatePage && <Cover today={today} wide={wide} compact={width < 360} />}
           {error === 'write' && <View style={styles.status}><Text style={styles.bodyText}>Son değişiklikler kaydedilemedi.</Text><Action secondary label="Tekrar dene" onPress={retry} /></View>}
 
           {isDatePage && <View style={[styles.columns, wide && styles.columnsWide]}>
@@ -170,7 +164,7 @@ function PlannerApp() {
               {courses.map(course => {
                 const palette = courseColors[course.color];
                 const count = tasks.filter(task => task.courseId === course.id && task.date).length;
-                return <View key={course.id} style={[styles.courseCard, wide && styles.courseWide, { backgroundColor: palette.paper }]}>
+                return <View key={course.id} style={[styles.courseCard, wide && styles.courseWide, { backgroundColor: palette.paper, borderTopColor: palette.ink }]}>
                   <View style={styles.panelHeading}>
                     <BookOpen color={palette.ink} size={24} />
                     <Pressable accessibilityRole="button" accessibilityLabel={`${course.name} düzenle`} onPress={() => setEditor({ kind: 'course', id: course.id })} style={styles.textButton}>
@@ -194,10 +188,10 @@ function PlannerApp() {
         </View>
       </ScrollView>
       <View style={styles.nav}>
-        <View style={[styles.navInner, wide && styles.wideFrame]}>
+        <View accessibilityRole="tablist" style={[styles.navInner, wide && styles.wideFrame]}>
           {navItems.map(({ key, label, Icon }) => <Pressable key={key} accessibilityRole="tab" aria-selected={page === key}
-            onPress={() => navigate(key)} style={styles.navItem}>
-            <View style={[styles.navIcon, page === key && styles.navActive]}><Icon size={21} strokeWidth={page === key ? 2.2 : 1.8} color={page === key ? colors.strongPink : colors.ink} /></View>
+            onPress={() => navigate(key)} style={[styles.navItem, page === key && styles.navActive]}>
+            <Icon size={20} strokeWidth={page === key ? 2.2 : 1.7} color={page === key ? colors.strongPink : colors.ink} />
             <Text style={[styles.navLabel, page === key && styles.navActiveLabel]}>{label}</Text>
           </Pressable>)}
         </View>
@@ -246,51 +240,42 @@ const styles = StyleSheet.create({
   texture: { ...StyleSheet.absoluteFill, width: '100%', height: '100%', opacity: 0.5 },
   scroll: { flex: 1 },
   content: { alignItems: 'center' },
-  frame: { width: '100%', maxWidth: 620, paddingHorizontal: 16, paddingTop: 9, paddingBottom: 18, gap: 14 },
-  wideFrame: { maxWidth: 1060, paddingHorizontal: 30 },
-  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingVertical: 5 },
+  frame: { width: '100%', maxWidth: 620, paddingHorizontal: 16, paddingTop: 9, paddingBottom: 18, gap: 15 },
+  wideFrame: { maxWidth: 1040, paddingHorizontal: 28 },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingVertical: 6 },
   topRight: { flexDirection: 'row', alignItems: 'center', gap: 15 },
-  brand: { color: colors.pink, fontFamily: fonts.brand, fontSize: 48, lineHeight: 55, letterSpacing: -3, textShadowColor: colors.green, textShadowOffset: { width: 1.5, height: 2 }, textShadowRadius: 0 },
-  brandPeriod: { color: colors.green, textShadowColor: 'transparent' },
-  hero: { minHeight: 147, overflow: 'hidden', borderWidth: 1, borderColor: colors.line, borderRadius: 14, backgroundColor: colors.cover, justifyContent: 'center' },
-  wideHero: { minHeight: 220, borderRadius: 18 },
-  heroArt: { position: 'absolute', right: -38, bottom: -10, height: 162, width: 231, opacity: 0.96 },
-  wideArt: { right: 4, bottom: -34, height: 302, width: 500 },
-  heroCopy: { paddingHorizontal: 16, paddingVertical: 17, alignSelf: 'flex-start', maxWidth: '72%' },
-  wideHeroCopy: { paddingHorizontal: 34 },
-  heroTitle: { fontFamily: fonts.display, fontSize: 35, lineHeight: 42, letterSpacing: -1.65, color: colors.ink },
-  heroWideTitle: { fontSize: 64, lineHeight: 74, letterSpacing: -3 },
-  underline: { width: 58, height: 3, borderRadius: 3, backgroundColor: colors.pink, marginTop: 4, marginBottom: 10, transform: [{ rotate: '-5deg' }] },
-  heroDate: { fontFamily: fonts.bold, fontSize: 13, color: colors.green },
+  brand: { color: colors.green, fontFamily: fonts.brand, fontSize: 45, lineHeight: 51, letterSpacing: -3.1 },
+  wideBrand: { fontSize: 60, lineHeight: 66, letterSpacing: -4.3 },
+  brandPlan: { color: colors.pink },
   columns: { gap: 16, alignItems: 'stretch' },
   columnsWide: { flexDirection: 'row', alignItems: 'flex-start', marginTop: 5 },
-  side: { width: 311, gap: 13, paddingTop: 38 },
+  side: { width: 318, gap: 16, paddingTop: 42 },
   panelHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 7 },
-  quickCard: { padding: 14, borderWidth: 1, borderColor: colors.line, borderRadius: 13, backgroundColor: colors.paper, gap: 4 },
-  standalone: { padding: 16, borderWidth: 1, borderColor: colors.line, borderRadius: 14, backgroundColor: colors.paper, gap: 10 },
-  counter: { color: colors.strongPink, fontFamily: fonts.mono, fontSize: 10, padding: 6, backgroundColor: colors.palePink, borderRadius: 5 },
-  quickForm: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 8, marginTop: 6 },
+  quickCard: { padding: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.paper, gap: 4 },
+  quickNote: { backgroundColor: '#f5e5df', borderTopWidth: 3, borderTopColor: colors.pink },
+  standalone: { padding: 16, borderWidth: 1, borderColor: colors.line, borderTopWidth: 2, borderTopColor: colors.green, backgroundColor: colors.paper, gap: 10 },
+  counter: { color: colors.strongPink, fontFamily: fonts.mono, fontSize: 10, paddingHorizontal: 7, paddingVertical: 4, borderWidth: 1, borderColor: colors.pink, transform: [{ rotate: '2deg' }] },
+  quickForm: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.rule, marginTop: 8 },
   quickInput: { flex: 1, minHeight: 44, paddingHorizontal: 10, color: colors.ink, fontFamily: fonts.body, fontSize: 14 },
-  quickAdd: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paleGreen, borderTopRightRadius: 8, borderBottomRightRadius: 8 },
+  quickAdd: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paleGreen, borderLeftWidth: 1, borderColor: colors.rule },
   choiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   textButton: { alignSelf: 'flex-start', minHeight: 43, flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 3 },
   linkText: { color: colors.green, fontFamily: fonts.bold, fontSize: 13 },
-  courseShortcut: { flexDirection: 'row', backgroundColor: colors.paleGreen, borderColor: colors.line, borderWidth: 1, borderRadius: 12, alignItems: 'center', padding: 11, gap: 10 },
-  bookIcon: { backgroundColor: colors.paper, height: 42, width: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
+  courseShortcut: { flexDirection: 'row', backgroundColor: colors.paleGreen, borderColor: colors.line, borderWidth: 1, borderLeftWidth: 3, borderLeftColor: colors.green, alignItems: 'center', padding: 11, gap: 10 },
+  bookIcon: { backgroundColor: colors.paper, height: 42, width: 42, alignItems: 'center', justifyContent: 'center' },
   courseShortcutCopy: { flex: 1 },
   courseGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  courseCard: { width: '100%', borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 12, gap: 4 },
+  courseCard: { width: '100%', borderWidth: 1, borderColor: colors.line, borderTopWidth: 3, padding: 12, gap: 4 },
   courseWide: { width: '48.8%' },
   courseName: { color: colors.ink, fontFamily: fonts.display, fontSize: 19 },
   bodyText: { color: colors.ink, fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
   sampleLink: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 34, paddingHorizontal: 3 },
   sampleText: { color: colors.muted, fontFamily: fonts.medium, fontSize: 12 },
   status: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: 8, backgroundColor: colors.palePink },
-  nav: { borderTopWidth: 1, borderColor: colors.line, backgroundColor: colors.paper, alignItems: 'center' },
-  navInner: { flexDirection: 'row', width: '100%', maxWidth: 620, justifyContent: 'space-around', paddingVertical: 5 },
-  navItem: { flex: 1, alignItems: 'center', minHeight: 52, justifyContent: 'center', gap: 1 },
-  navIcon: { width: 48, height: 28, justifyContent: 'center', alignItems: 'center', borderRadius: 10 },
-  navActive: { backgroundColor: colors.palePink },
+  nav: { borderTopWidth: 1, borderColor: colors.rule, backgroundColor: colors.paper, alignItems: 'center' },
+  navInner: { flexDirection: 'row', width: '100%', maxWidth: 620, justifyContent: 'space-around', gap: 3, paddingHorizontal: 9 },
+  navItem: { flex: 1, alignItems: 'center', minHeight: 56, justifyContent: 'center', gap: 3, borderTopWidth: 3, borderColor: 'transparent' },
+  navActive: { backgroundColor: colors.palePink, borderColor: colors.pink },
   navLabel: { color: colors.ink, fontFamily: fonts.bold, fontSize: 11 },
   navActiveLabel: { color: colors.strongPink },
 });

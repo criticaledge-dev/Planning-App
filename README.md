@@ -1,6 +1,6 @@
-# Derslik
+# PlanZen
 
-Derslik, ödevlerini, sınavlarını, quizlerini ve kısa yapılacaklar listeni tek yerde tutan Türkçe bir okul ajandasıdır. Expo ile iOS, Android ve web için hazırlanmıştır.
+PlanZen, ödevlerini, sınavlarını, quizlerini ve kısa yapılacaklar listeni tek yerde tutan Türkçe bir okul ajandasıdır. Expo ile iOS, Android ve web için hazırlanmıştır.
 
 - **Ajanda** tüm tarihli kayıtları sıralar ve geçmiş açık kayıtları işaretler.
 - **Takvim** hafta ve ay görünümlerinde günlere göre kayıtları gösterir. İstediğin günü seçip doğrudan kayıt ekleyebilirsin.

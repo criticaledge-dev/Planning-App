@@ -8,9 +8,9 @@ export function IconButton({ label, onPress, children }: { label: string; onPres
   return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.icon, pressed && styles.pressed]}>{children}</Pressable>;
 }
 
-export function Action({ label, onPress, icon = false, secondary = false }: { label: string; onPress: () => void; icon?: boolean; secondary?: boolean }) {
+export function Action({ label, onPress, icon = false, secondary = false, imprint = false }: { label: string; onPress: () => void; icon?: boolean; secondary?: boolean; imprint?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.action, secondary && styles.secondary, pressed && styles.pressed]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.action, secondary && styles.secondary, imprint && styles.imprint, pressed && styles.pressed]}>
       {icon && <Plus size={17} color={secondary ? colors.green : colors.white} strokeWidth={2.5} />}
       <Text style={[styles.actionText, secondary && styles.secondaryText]}>{label}</Text>
     </Pressable>
@@ -104,23 +104,24 @@ export const navItems = [
 export type Page = typeof navItems[number]['key'];
 
 const styles = StyleSheet.create({
-  icon: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 11 },
+  icon: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 2 },
   pressed: { opacity: 0.68 },
-  action: { minHeight: 44, borderWidth: 1, borderColor: colors.green, borderRadius: 9, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6, paddingHorizontal: 13 },
+  action: { minHeight: 44, borderWidth: 1, borderColor: colors.green, borderRadius: 2, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6, paddingHorizontal: 13 },
+  imprint: { backgroundColor: colors.strongPink, borderColor: colors.strongPink, boxShadow: '3px 3px 0px #234534' },
   actionText: { fontFamily: fonts.bold, fontSize: 13, color: colors.white },
   secondary: { backgroundColor: colors.paper, borderColor: colors.line },
   secondaryText: { color: colors.green },
   sectionTitle: { fontFamily: fonts.display, fontSize: 26, color: colors.ink, letterSpacing: -0.9 },
   eyebrow: { fontFamily: fonts.mono, fontSize: 10, color: colors.green, letterSpacing: 1.5, textTransform: 'uppercase' },
   pink: { color: colors.strongPink },
-  chip: { borderRadius: 5, paddingHorizontal: 7, paddingVertical: 3, maxWidth: '100%' },
+  chip: { borderRadius: 2, paddingHorizontal: 7, paddingVertical: 3, maxWidth: '100%' },
   chipText: { fontFamily: fonts.bold, fontSize: 10, lineHeight: 13 },
   empty: { paddingVertical: 24, paddingHorizontal: 10 },
   emptyText: { fontFamily: fonts.body, fontSize: 14, color: colors.muted },
-  taskRow: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: colors.lightLine, minHeight: 67, gap: 3 },
+  taskRow: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: colors.lightLine, minHeight: 56, gap: 3 },
   compactRow: { minHeight: 50 },
   checkHit: { justifyContent: 'center', alignItems: 'center', width: 44, minHeight: 44 },
-  check: { height: 21, width: 21, borderRadius: 6, borderColor: colors.green, borderWidth: 1.3, alignItems: 'center', justifyContent: 'center' },
+  check: { height: 21, width: 21, borderRadius: 2, borderColor: colors.green, borderWidth: 1.3, alignItems: 'center', justifyContent: 'center' },
   checked: { backgroundColor: colors.green },
   taskEdit: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingRight: 12 },
   taskBody: { flex: 1, minHeight: 44, justifyContent: 'center', paddingVertical: 6, gap: 4 },
@@ -131,9 +132,9 @@ const styles = StyleSheet.create({
   monthTitle: { fontFamily: fonts.display, fontSize: 21, color: colors.ink },
   calendarRow: { flexDirection: 'row', justifyContent: 'space-between' },
   weekday: { flex: 1, fontFamily: fonts.mono, fontSize: 10, textAlign: 'center', color: colors.muted, paddingVertical: 6 },
-  calendarDay: { flex: 1, margin: 1, minHeight: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 8, borderWidth: 1, borderColor: 'transparent' },
+  calendarDay: { flex: 1, margin: 1, minHeight: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 2, borderWidth: 1, borderColor: colors.lightLine },
   today: { borderColor: colors.strongPink },
-  selectedDay: { backgroundColor: colors.green, borderColor: colors.green },
+  selectedDay: { backgroundColor: colors.green, borderColor: colors.green, borderBottomWidth: 3, borderBottomColor: colors.pink },
   dayText: { fontFamily: fonts.bold, fontSize: 14, color: colors.ink },
   outside: { color: '#777162' },
   inverse: { color: colors.white },

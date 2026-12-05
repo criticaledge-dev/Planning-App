@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { dayNumber, fullDate, groupByDate, shiftDay, shortDate, taskTypes, weekDays, weekdayLabels, type Course, type Task } from './planner';
+import { dayNumber, fullDate, groupByDate, shiftDay, shortDate, shortMonthName, taskTypes, weekDays, weekdayLabels, weekdayName, type Course, type Task } from './planner';
 import { colors, fonts } from './theme';
 import { Action, Empty, Eyebrow, IconButton, MonthGrid, SectionTitle } from './ui';
 
@@ -32,11 +32,17 @@ export function DatePanel({ view, selected, today, scheduled, activeCourse, onVi
   function dayTasks(date: string, entries: Task[]) {
     return (
       <View key={date} style={styles.dayGroup}>
-        <View style={styles.dayHeading}>
-          <Eyebrow pink={date === today}>{date === today ? `Bugün · ${shortDate(date)}` : fullDate(date)}</Eyebrow>
-          {date < today && entries.some(task => !task.done) && <Text style={styles.overdue}>Gecikti</Text>}
+        <View accessible accessibilityLabel={fullDate(date)} style={[styles.dayStub, date === today && styles.currentStub]}>
+          <Text style={[styles.stubNumber, date === today && styles.currentInk]}>{String(dayNumber(date)).padStart(2, '0')}</Text>
+          <Text style={[styles.stubMonth, date === today && styles.currentInk]}>{shortMonthName(date).toLocaleUpperCase('tr-TR')}</Text>
         </View>
-        {entries.map(task => renderTask(task))}
+        <View style={styles.dayBody}>
+          <View style={styles.dayHeading}>
+            <Eyebrow pink={date === today}>{date === today ? `Bugün · ${weekdayName(date)}` : weekdayName(date)}</Eyebrow>
+            {date < today && entries.some(task => !task.done) && <Text style={styles.overdue}>Gecikti</Text>}
+          </View>
+          {entries.map(task => renderTask(task))}
+        </View>
       </View>
     );
   }
@@ -99,25 +105,31 @@ export function DatePanel({ view, selected, today, scheduled, activeCourse, onVi
 
 const styles = StyleSheet.create({
   dateColumn: { flex: 1, minWidth: 0 },
-  tabs: { flexDirection: 'row', gap: 4, paddingHorizontal: 8 },
-  tab: { flex: 1, maxWidth: 125, minHeight: 42, borderWidth: 1, borderBottomWidth: 0, borderColor: colors.line, borderTopLeftRadius: 14, borderTopRightRadius: 14, backgroundColor: '#e5dfce', alignItems: 'center', justifyContent: 'center' },
-  middleTab: { backgroundColor: '#efcfda' },
-  lastTab: { backgroundColor: '#dce6d8' },
-  activeTab: { backgroundColor: colors.paper, zIndex: 1, marginBottom: -1 },
+  tabs: { flexDirection: 'row', gap: 2, paddingLeft: 0, paddingRight: 17, alignItems: 'flex-end' },
+  tab: { flex: 1, maxWidth: 135, minHeight: 41, borderWidth: 1, borderBottomWidth: 0, borderColor: colors.rule, borderTopRightRadius: 20, backgroundColor: '#e3d6b9', alignItems: 'center', justifyContent: 'center' },
+  middleTab: { backgroundColor: '#ecd0d7' },
+  lastTab: { backgroundColor: colors.paleGreen },
+  activeTab: { backgroundColor: colors.paper, minHeight: 45, borderTopWidth: 2, borderTopColor: colors.pink, zIndex: 1, marginBottom: -1 },
   tabText: { fontFamily: fonts.mono, fontSize: 12, color: colors.green },
   activeTabText: { color: colors.strongPink },
-  folder: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 12, borderWidth: 1, borderColor: colors.line, borderRadius: 13, backgroundColor: colors.paper, minHeight: 130, gap: 7 },
+  folder: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 12, borderWidth: 1, borderColor: colors.rule, backgroundColor: colors.paper, minHeight: 130, gap: 7 },
   panelHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 7 },
-  filterButton: { maxWidth: '49%', minHeight: 39, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, borderWidth: 1, borderColor: colors.line, borderRadius: 8 },
+  filterButton: { maxWidth: '49%', minHeight: 39, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.cover },
   filterText: { fontFamily: fonts.bold, fontSize: 11, color: colors.green, flexShrink: 1 },
-  dayGroup: { marginTop: 5 },
-  dayHeading: { borderBottomWidth: 1, borderColor: colors.line, minHeight: 34, flexDirection: 'row', gap: 5, justifyContent: 'space-between', alignItems: 'center' },
+  dayGroup: { marginTop: 4, flexDirection: 'row', borderTopWidth: 1, borderColor: colors.line },
+  dayStub: { width: 49, alignItems: 'center', justifyContent: 'flex-start', paddingVertical: 8, backgroundColor: colors.cover, borderRightWidth: 1, borderColor: colors.line },
+  currentStub: { backgroundColor: colors.palePink },
+  stubNumber: { fontFamily: fonts.mono, fontSize: 22, lineHeight: 27, letterSpacing: -1, color: colors.green },
+  stubMonth: { fontFamily: fonts.mono, fontSize: 9, letterSpacing: 0.65, color: colors.green },
+  currentInk: { color: colors.strongPink },
+  dayBody: { flex: 1, minWidth: 0 },
+  dayHeading: { minHeight: 28, flexDirection: 'row', gap: 5, justifyContent: 'space-between', alignItems: 'center', paddingLeft: 9, paddingRight: 4 },
   overdue: { color: colors.strongPink, fontFamily: fonts.bold, fontSize: 11 },
   weekHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   weekTitle: { color: colors.ink, fontFamily: fonts.display, fontSize: 20 },
   weekStrip: { flexDirection: 'row', gap: 4 },
-  weekDay: { flex: 1, paddingVertical: 6, alignItems: 'center', justifyContent: 'center', borderRadius: 8, backgroundColor: colors.cover, gap: 3, minHeight: 62 },
-  weekDayActive: { backgroundColor: colors.green },
+  weekDay: { flex: 1, paddingVertical: 6, alignItems: 'center', justifyContent: 'center', borderTopWidth: 2, borderColor: colors.line, backgroundColor: colors.cover, gap: 3, minHeight: 62 },
+  weekDayActive: { backgroundColor: colors.green, borderColor: colors.pink },
   weekLabel: { fontFamily: fonts.mono, fontSize: 9, color: colors.muted },
   weekNumber: { fontFamily: fonts.bold, fontSize: 16, color: colors.ink },
   inverse: { color: colors.white },

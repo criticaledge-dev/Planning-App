@@ -41,6 +41,8 @@ export const weekdayLabels = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 const dateFormatter = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
 const monthFormatter = new Intl.DateTimeFormat('tr-TR', { month: 'long', year: 'numeric' });
 const shortFormatter = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short' });
+const weekdayFormatter = new Intl.DateTimeFormat('tr-TR', { weekday: 'long' });
+const shortMonthFormatter = new Intl.DateTimeFormat('tr-TR', { month: 'short' });
 
 export function dateKey(date = new Date()) {
   const twoDigits = (value: number) => String(value).padStart(2, '0');
@@ -79,6 +81,8 @@ export function monthDays(key: string) {
 export function fullDate(key: string) { return dateFormatter.format(localDate(key)); }
 export function shortDate(key: string) { return shortFormatter.format(localDate(key)); }
 export function monthName(key: string) { return monthFormatter.format(localDate(key)); }
+export function weekdayName(key: string) { return weekdayFormatter.format(localDate(key)); }
+export function shortMonthName(key: string) { return shortMonthFormatter.format(localDate(key)); }
 export function dayNumber(key: string) { return localDate(key).getDate(); }
 
 export function groupByDate(tasks: Task[]) {
