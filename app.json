@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Derslik",
+    "slug": "derslik",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "dev.criticaledge.derslik",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "dev.criticaledge.derslik",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#f1ebdb"
+      }
+    },
+    "web": {
+      "favicon": "./assets/icon.png"
+    },
+    "plugins": ["expo-font"]
+  }
+}
